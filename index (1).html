@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pleníntesis™ - Juego de Plenitud</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Belleza&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold-light: #ddc486;
+            --gold: #b6985f;
+            --black: #000000;
+            --white: #ffffff;
+        }
+        
+        * {
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .font-title {
+            font-family: 'Belleza', sans-serif;
+        }
+        
+        .gradient-gold {
+            background: linear-gradient(135deg, #ddc486 0%, #b6985f 100%);
+        }
+        
+        .gradient-gold-dark {
+            background: linear-gradient(135deg, #b6985f 0%, #9a7d4a 100%);
+        }
+        
+        .text-gold {
+            color: #b6985f;
+        }
+        
+        .bg-gold {
+            background-color: #ddc486;
+        }
+        
+        .border-gold {
+            border-color: #b6985f;
+        }
+        
+        .card-flip {
+            perspective: 1000px;
+        }
+        
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .card-flip.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            backface-visibility: hidden;
+        }
+        
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        
+        .star-badge {
+            width: 40px;
+            height: 40px;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px #ddc486, 0 0 10px #ddc486; }
+            50% { box-shadow: 0 0 20px #ddc486, 0 0 30px #b6985f; }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        .card-reflection { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-action { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .card-spiritual { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .card-wild { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        
+        .screen { display: none; }
+        .screen.active { display: block; }
+        
+        input[type="checkbox"]:checked {
+            background-color: #b6985f;
+            border-color: #b6985f;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #ddc486 0%, #b6985f 100%);
+            color: #000;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-black text-white">
+    <!-- Logo container for custom upload -->
+    <div id="logoContainer" class="fixed top-4 right-4 z-50">
+        <label class="cursor-pointer bg-white/10 hover:bg-white/20 rounded-full p-2 transition-all">
+            <input type="file" id="logoUpload" accept="image/*" class="hidden">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+        </label>
+    </div>
+
+    <!-- Screen 1: Welcome -->
+    <div id="screen-welcome" class="screen active min-h-screen flex flex-col items-center justify-center p-4">
+        <div class="text-center max-w-lg">
+            <div id="logoDisplay" class="mb-6 float-animation">
+                <div class="w-32 h-32 mx-auto rounded-full gradient-gold flex items-center justify-center">
+                    <span class="font-title text-5xl text-black">P</span>
+                </div>
+            </div>
+            <h1 class="font-title text-5xl md:text-6xl mb-4 text-gold">Pleníntesis™</h1>
+            <p class="text-xl md:text-2xl mb-2 text-gray-300">El primer juego boricua pa' vivir en plenitud</p>
+            <p class="text-sm text-gray-500 mb-8">Un juego de cartas para crecimiento personal, reflexión consciente y conexión humana</p>
+            
+            <div class="space-y-4">
+                <button onclick="showScreen('screen-register')" class="w-full py-4 px-8 gradient-gold text-black font-title text-2xl rounded-full hover:scale-105 transition-transform">
+                    ¡Jugar! 🎴
+                </button>
+                <button onclick="showScreen('screen-instructions')" class="w-full py-3 px-8 border-2 border-gold text-gold font-title text-xl rounded-full hover:bg-gold/10 transition-all">
+                    ¿Cómo jugar?
+                </button>
+                <button onclick="showScreen('screen-dashboard')" class="w-full py-3 px-8 border-2 border-gray-600 text-gray-400 font-title text-lg rounded-full hover:bg-gray-800 transition-all">
+                    Continuar partida ♻️
+                </button>
+                <button onclick="showScreen('screen-admin')" class="w-full py-3 px-8 border-2 border-purple-600 text-purple-400 font-title text-lg rounded-full hover:bg-purple-900/30 transition-all">
+                    Panel Admin 🛠️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 2: Instructions -->
+    <div id="screen-instructions" class="screen min-h-screen p-4 pb-24">
+        <div class="max-w-2xl mx-auto">
+            <button onclick="showScreen('screen-welcome')" class="mb-4 text-gold flex items-center gap-2">
+                ← Volver
+            </button>
+            
+            <h2 class="font-title text-4xl mb-6 text-gold">¿Cómo Jugar?</h2>
+            
+            <!-- Tabs -->
+            <div class="flex flex-wrap gap-2 mb-6">
+                <button onclick="showTab('tab-categorias')" class="tab-btn active px-4 py-2 rounded-full font-title border border-gold text-sm">Categorías</button>
+                <button onclick="showTab('tab-individual')" class="tab-btn px-4 py-2 rounded-full font-title border border-gold text-sm">Individual</button>
+                <button onclick="showTab('tab-grupal')" class="tab-btn px-4 py-2 rounded-full font-title border border-gold text-sm">Grupal</button>
+                <button onclick="showTab('tab-puntaje')" class="tab-btn px-4 py-2 rounded-full font-title border border-gold text-sm">Puntaje</button>
+                <button onclick="showTab('tab-wild')" class="tab-btn px-4 py-2 rounded-full font-title border border-gold text-sm">Wild Cards</button>
+            </div>
+            
+            <!-- Tab Contents -->
+            <div id="tab-categorias" class="tab-content">
+                <div class="space-y-4">
+                    <div class="bg-gradient-to-r from-purple-900/50 p-4 rounded-xl border border-purple-500/30">
+                        <h3 class="font-title text-xl text-purple-300 mb-2">🪞 Reflexión</h3>
+                        <p class="text-gray-300">Invita a mirarte con honestidad</p>
+                    </div>
+                    <div class="bg-gradient-to-r from-pink-900/50 p-4 rounded-xl border border-pink-500/30">
+                        <h3 class="font-title text-xl text-pink-300 mb-2">⚡ Acción</h3>
+                        <p class="text-gray-300">Propone pasos concretos y realizables</p>
+                    </div>
+                    <div class="bg-gradient-to-r from-blue-900/50 p-4 rounded-xl border border-blue-500/30">
+                        <h3 class="font-title text-xl text-blue-300 mb-2">✨ Espiritual</h3>
+                        <p class="text-gray-300">Valores, sentido, fe, gratitud</p>
+                    </div>
+                    <div class="bg-gradient-to-r from-yellow-900/50 p-4 rounded-xl border border-yellow-500/30">
+                        <h3 class="font-title text-xl text-yellow-300 mb-2">🃏 Wild Cards</h3>
+                        <p class="text-gray-300">Apoyo adicional para días emocionalmente difíciles</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-individual" class="tab-content hidden">
+                <div class="space-y-4 text-gray-300">
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <h3 class="font-title text-lg text-gold mb-2">1. Prepara tu espacio</h3>
+                        <p>Busca un lugar sin interrupciones</p>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <h3 class="font-title text-lg text-gold mb-2">2. Pausa breve</h3>
+                        <p>Respira profundo 3 veces</p>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <h3 class="font-title text-lg text-gold mb-2">3. Saca tus cartas</h3>
+                        <p>1 carta de Reflexión + 1 de Acción + 1 de Espiritual</p>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <h3 class="font-title text-lg text-gold mb-2">4. Vive las cartas</h3>
+                        <p>Lee con calma, reflexiona y realiza las acciones durante el día</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-grupal" class="tab-content hidden">
+                <div class="space-y-4 text-gray-300">
+                    <div class="bg-red-900/30 p-4 rounded-xl border border-red-500/30">
+                        <h3 class="font-title text-lg text-red-400 mb-2">🛡️ REGLA PRINCIPAL: ZONA SEGURA</h3>
+                        <p>Todo lo que se comparte aquí, se queda aquí. No screenshots. No interrupciones. No soluciones sin que se pidan.</p>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <h3 class="font-title text-lg text-gold mb-2">Paso a paso:</h3>
+                        <ol class="list-decimal list-inside space-y-2 mt-2">
+                            <li>Reúnanse presencial o virtualmente</li>
+                            <li>Pausa breve: Respiren profundo juntas</li>
+                            <li>La última persona en llegar comienza</li>
+                            <li>Una persona saca 3 cartas (1 de cada categoría)</li>
+                            <li>Lee las cartas y responde en voz alta</li>
+                            <li>Las demás escuchan sin interrumpir</li>
+                            <li>Cambian turnos hasta que todas participen</li>
+                            <li>Cierran con una frase breve</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-puntaje" class="tab-content hidden">
+                <div class="space-y-4 text-gray-300">
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <h3 class="font-title text-lg text-gold mb-3">Puntos diarios (Máximo 5):</h3>
+                        <ul class="space-y-2">
+                            <li class="flex items-center gap-2"><span class="text-gold">1pt</span> – Jugué la carta aunque incomodó</li>
+                            <li class="flex items-center gap-2"><span class="text-gold">1pt</span> – Realicé la acción</li>
+                            <li class="flex items-center gap-2"><span class="text-gold">1pt</span> – Fui honesta/o conmigo</li>
+                            <li class="flex items-center gap-2"><span class="text-gold">1pt</span> – Cuidé cuerpo o emoción</li>
+                            <li class="flex items-center gap-2"><span class="text-gold">1pt</span> – Compartí algo real</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <h3 class="font-title text-lg text-gold mb-3">Puntaje acumulativo:</h3>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div class="bg-white/5 p-2 rounded">7 días = <span class="text-gold">35 pts</span></div>
+                            <div class="bg-white/5 p-2 rounded">14 días = <span class="text-gold">70 pts</span></div>
+                            <div class="bg-white/5 p-2 rounded">21 días = <span class="text-gold">105 pts</span></div>
+                            <div class="bg-white/5 p-2 rounded">28 días = <span class="text-gold">140 pts</span></div>
+                        </div>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <h3 class="font-title text-lg text-gold mb-3">Escala de Plenitud Semanal:</h3>
+                        <ul class="space-y-2">
+                            <li class="bg-green-900/30 p-2 rounded border border-green-500/30">
+                                <span class="text-green-400 font-bold">28-35 pts:</span> Plenitud alta 🌟
+                            </li>
+                            <li class="bg-yellow-900/30 p-2 rounded border border-yellow-500/30">
+                                <span class="text-yellow-400 font-bold">15-27 pts:</span> Plenitud en progreso 📈
+                            </li>
+                            <li class="bg-orange-900/30 p-2 rounded border border-orange-500/30">
+                                <span class="text-orange-400 font-bold">5-14 pts:</span> Plenitud bajita 🌱
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-wild" class="tab-content hidden">
+                <div class="space-y-4 text-gray-300">
+                    <div class="bg-yellow-900/30 p-4 rounded-xl border border-yellow-500/30">
+                        <h3 class="font-title text-lg text-yellow-300 mb-2">🌟 ¿Mal día a la vista?</h3>
+                        <p>Saca una Wild Card y vívela sin prisa ni culpa.</p>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <h3 class="font-title text-lg text-gold mb-2">Reglas:</h3>
+                        <ul class="space-y-2">
+                            <li>• Máximo 1 Wild Card por persona cada 3 días</li>
+                            <li>• No sustituyen las cartas regulares</li>
+                            <li>• Solo para días "meh"</li>
+                            <li>• Cuando la uses, dibuja el logo de Pleníntesis en tu libreta - ¡esa es tu "estrella"! ⭐</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <h3 class="font-title text-lg text-gold mb-2">¿Cuándo es un "mal día"?</h3>
+                        <ul class="space-y-2">
+                            <li>• Todo te irrita y nada te calma</li>
+                            <li>• Existe cansancio emocional sin causa clara</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 2: Register -->
+    <div id="screen-register" class="screen min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-gold/30">
+            <div class="text-center mb-6">
+                <h2 class="font-title text-3xl text-gold mb-2">Registro de Jugador</h2>
+                <p class="text-gray-300">Antes de comenzar, necesitamos algunos datos</p>
+            </div>
+            
+            <form id="register-form" class="space-y-4">
+                <div>
+                    <label class="block text-gray-300 mb-2">Nombre completo</label>
+                    <input type="text" id="user-name" required
+                           class="w-full p-3 bg-white/10 border border-gold/30 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-gold">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-300 mb-2">Email</label>
+                    <input type="email" id="user-email" required
+                           class="w-full p-3 bg-white/10 border border-gold/30 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-gold">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-300 mb-2">Confirmar Email</label>
+                    <input type="email" id="user-email-confirm" required
+                           class="w-full p-3 bg-white/10 border border-gold/30 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-gold">
+                </div>
+                
+                <div class="flex items-center">
+                    <input type="checkbox" id="beta-player" class="w-4 h-4 rounded border-gold text-gold focus:ring-gold">
+                    <label for="beta-player" class="ml-2 text-gray-300">Soy Beta Gamer</label>
+                </div>
+                
+                <div id="register-error" class="hidden text-red-400 text-sm"></div>
+                
+                <button type="submit" class="w-full py-3 gradient-gold text-black font-title rounded-lg hover:scale-105 transition-transform">
+                    Registrar y Continuar
+                </button>
+            </form>
+            
+            <div class="mt-4 text-center">
+                <button onclick="showScreen('screen-welcome')" class="text-gray-400 text-sm hover:text-gold">
+                    ← Volver al inicio
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 3: Setup Game -->
+    <div id="screen-setup" class="screen min-h-screen p-4 pb-24">
+        <div class="max-w-lg mx-auto">
+            <button onclick="showScreen('screen-welcome')" class="mb-4 text-gold flex items-center gap-2">
+                ← Volver
+            </button>
+            
+            <h2 class="font-title text-4xl mb-6 text-gold">Configurar Juego</h2>
+            
+            <div class="space-y-6">
+                <!-- Modalidad -->
+                <div class="bg-white/5 p-4 rounded-xl">
+                    <label class="font-title text-lg text-gold block mb-3">Modalidad</label>
+                    <div class="flex gap-2">
+                        <button onclick="selectMode('individual')" id="btn-individual" class="flex-1 py-3 px-4 rounded-xl border-2 border-gold bg-gold text-black font-title transition-all">
+                            🧘 Individual
+                        </button>
+                        <button onclick="selectMode('grupal')" id="btn-grupal" class="flex-1 py-3 px-4 rounded-xl border-2 border-gold text-gold font-title transition-all">
+                            👥 Grupal
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Jugadores -->
+                <div class="bg-white/5 p-4 rounded-xl" id="players-section">
+                    <label class="font-title text-lg text-gold block mb-3">Jugadores</label>
+                    <div class="flex gap-2 mb-3">
+                        <button onclick="setPlayerCount(1)" class="player-count-btn flex-1 py-2 rounded-lg border border-gold bg-gold text-black">1</button>
+                        <button onclick="setPlayerCount(2)" class="player-count-btn flex-1 py-2 rounded-lg border border-gold text-gold">2</button>
+                        <button onclick="setPlayerCount(3)" class="player-count-btn flex-1 py-2 rounded-lg border border-gold text-gold">3</button>
+                        <button onclick="setPlayerCount(4)" class="player-count-btn flex-1 py-2 rounded-lg border border-gold text-gold">4</button>
+                    </div>
+                    <div id="player-names" class="space-y-2"></div>
+                </div>
+                
+                <!-- Duración -->
+                <div class="bg-white/5 p-4 rounded-xl">
+                    <label class="font-title text-lg text-gold block mb-3">Duración del juego</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setDuration(7)" class="duration-btn py-3 px-4 rounded-xl border-2 border-gold bg-gold text-black font-title transition-all">
+                            7 días
+                        </button>
+                        <button onclick="setDuration(14)" class="duration-btn py-3 px-4 rounded-xl border-2 border-gold text-gold font-title transition-all">
+                            14 días
+                        </button>
+                        <button onclick="setDuration(21)" class="duration-btn py-3 px-4 rounded-xl border-2 border-gold text-gold font-title transition-all">
+                            21 días
+                        </button>
+                        <button onclick="setDuration(28)" class="duration-btn py-3 px-4 rounded-xl border-2 border-gold text-gold font-title transition-all">
+                            28 días
+                        </button>
+                    </div>
+                </div>
+                
+                <button onclick="startGame()" class="w-full py-4 px-8 gradient-gold text-black font-title text-2xl rounded-full hover:scale-105 transition-transform">
+                    ¡Comenzar! 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 4: Dashboard -->
+    <div id="screen-dashboard" class="screen min-h-screen p-4 pb-24">
+        <div class="max-w-2xl mx-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="font-title text-3xl text-gold">Mi Progreso</h2>
+                <button onclick="showScreen('screen-welcome')" class="text-gray-400 text-sm">Salir</button>
+            </div>
+            
+            <!-- Game Info -->
+            <div id="game-info" class="bg-white/5 p-4 rounded-xl mb-6">
+                <!-- Populated by JS -->
+            </div>
+            
+            <!-- Current Player Tabs -->
+            <div id="player-tabs" class="flex gap-2 mb-4 overflow-x-auto pb-2">
+                <!-- Populated by JS -->
+            </div>
+            
+            <!-- Today's Session -->
+            <div class="bg-gradient-to-br from-gold/20 to-gold/5 p-4 rounded-xl mb-6 border border-gold/30">
+                <h3 class="font-title text-xl text-gold mb-4">Sesión de Hoy</h3>
+                <p class="text-gray-400 text-sm mb-4" id="today-date"></p>
+                
+                <div id="todays-cards" class="space-y-4 mb-4">
+                    <!-- Cards shown here -->
+                </div>
+                
+                <div id="wildcard-section" class="hidden mt-4 p-4 bg-yellow-900/30 rounded-xl border border-yellow-500/30">
+                    <h4 class="font-title text-lg text-yellow-300 mb-2">🃏 Wild Card del día</h4>
+                    <p id="wildcard-text" class="text-white mb-3"></p>
+                    <button onclick="confirmWildcard()" class="py-2 px-4 bg-yellow-500/20 border border-yellow-500 text-yellow-300 rounded-lg hover:bg-yellow-500/30 transition-all">
+                        ✓ Confirmar Wild Card
+                    </button>
+                </div>
+                
+                <div class="flex gap-2 mt-4">
+                    <button onclick="drawCards()" id="btn-draw" class="flex-1 py-3 gradient-gold text-black font-title rounded-xl hover:scale-105 transition-transform">
+                        🎴 Sacar Cartas
+                    </button>
+                    <button onclick="openWildCard()" class="py-3 px-4 border-2 border-yellow-500 text-yellow-500 font-title rounded-xl hover:bg-yellow-500/10 transition-all">
+                        🌟 Wild Card
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Daily Points -->
+            <div class="bg-white/5 p-4 rounded-xl mb-6">
+                <h3 class="font-title text-xl text-gold mb-4">Puntos de Hoy</h3>
+                <div class="space-y-2" id="daily-points">
+                    <label class="flex items-center gap-3 p-2 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-all">
+                        <input type="checkbox" class="point-check w-5 h-5 rounded" data-point="1" onchange="updateDailyPoints()">
+                        <span>Jugué la carta aunque incomodó</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-2 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-all">
+                        <input type="checkbox" class="point-check w-5 h-5 rounded" data-point="2" onchange="updateDailyPoints()">
+                        <span>Realicé la acción</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-2 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-all">
+                        <input type="checkbox" class="point-check w-5 h-5 rounded" data-point="3" onchange="updateDailyPoints()">
+                        <span>Fui honesta/o conmigo</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-2 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-all">
+                        <input type="checkbox" class="point-check w-5 h-5 rounded" data-point="4" onchange="updateDailyPoints()">
+                        <span>Cuidé cuerpo o emoción</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-2 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-all">
+                        <input type="checkbox" class="point-check w-5 h-5 rounded" data-point="5" onchange="updateDailyPoints()">
+                        <span>Compartí algo real</span>
+                    </label>
+                </div>
+                <div class="mt-4 text-center">
+                    <span class="text-gray-400">Total hoy: </span>
+                    <span id="today-total" class="font-title text-3xl text-gold">0</span>
+                    <span class="text-gray-400">/5</span>
+                </div>
+            </div>
+            
+            <!-- Weekly Progress -->
+            <div class="bg-white/5 p-4 rounded-xl mb-6">
+                <h3 class="font-title text-xl text-gold mb-4">Progreso Semanal</h3>
+                <div id="weekly-progress" class="space-y-2">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="mt-4 text-center">
+                    <span class="text-gray-400">Total semana: </span>
+                    <span id="week-total" class="font-title text-3xl text-gold">0</span>
+                    <span class="text-gray-400">/35</span>
+                </div>
+                <div id="weekly-level" class="mt-2 text-center text-lg"></div>
+            </div>
+            
+            <!-- Stars/Wild Cards Used -->
+            <div class="bg-white/5 p-4 rounded-xl">
+                <h3 class="font-title text-xl text-gold mb-4">Mis Estrellas ⭐</h3>
+                <div id="stars-container" class="flex flex-wrap gap-2">
+                    <!-- Stars shown here -->
+                </div>
+                <p class="text-gray-500 text-sm mt-2">Cada estrella representa un Wild Card usado - ¡ganaste al día!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 5: Admin Dashboard -->
+    <div id="screen-admin" class="screen min-h-screen p-4 pb-24">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="font-title text-3xl text-gold">Panel de Administración</h2>
+                <button onclick="showScreen('screen-welcome')" class="text-gray-400 text-sm">← Volver</button>
+            </div>
+            
+            <div class="bg-white/5 p-6 rounded-xl mb-6">
+                <h3 class="font-title text-xl text-gold mb-4">Exportar Datos de Usuarios</h3>
+                <p class="text-gray-300 mb-4">
+                    Exporta todos los datos de usuarios registrados a un archivo CSV compatible con Google Sheets.
+                </p>
+                
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="exportUsersToCSV()" class="py-3 px-6 gradient-gold text-black font-title rounded-lg hover:scale-105 transition-transform">
+                        📥 Descargar CSV
+                    </button>
+                    
+                    <button onclick="simulateSupabaseData()" class="py-3 px-6 border-2 border-gold text-gold font-title rounded-lg hover:bg-gold/10 transition-all">
+                        🔄 Simular Datos
+                    </button>
+                </div>
+                
+                <div id="admin-status" class="mt-4 text-gray-400 text-sm"></div>
+            </div>
+            
+            <div class="bg-white/5 p-6 rounded-xl">
+                <h3 class="font-title text-xl text-gold mb-4">Usuarios Registrados</h3>
+                <div id="users-table-container" class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b border-gold/30">
+                                <th class="pb-2 text-gold">Nombre</th>
+                                <th class="pb-2 text-gold">Email</th>
+                                <th class="pb-2 text-gold">Tipo</th>
+                                <th class="pb-2 text-gold">Fecha Registro</th>
+                                <th class="pb-2 text-gold">Código Descuento</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <tr>
+                                <td colspan="5" class="text-gray-500 text-center py-4">No hay datos disponibles. Conecta con Supabase para ver usuarios registrados.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 6: View Card Modal -->
+    <div id="card-modal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center p-4">
+        <div class="max-w-sm w-full">
+            <div id="modal-card" class="card-flip">
+                <div class="card-inner relative">
+                    <div class="card-front absolute inset-0 rounded-2xl p-6 flex flex-col items-center justify-center text-center" id="card-front">
+                        <!-- Card content -->
+                    </div>
+                </div>
+            </div>
+            <button onclick="closeCardModal()" class="w-full mt-4 py-3 bg-white/10 text-white font-title rounded-xl hover:bg-white/20 transition-all">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // PLENÍNTESIS - DATA & STATE
+        // ============================================
+        
+        // Supabase Configuration (REPLACE WITH YOUR ACTUAL CREDENTIALS)
+        const SUPABASE_URL = 'https://lsdqjtlsxdivzgzimpnx.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxzZHFqdGxzeGRpdnpnemltcG54Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNDM0OTksImV4cCI6MjA4MjcxOTQ5OX0.G13G4213jsc7HnMqJoqfwCK_AVJXmrkOIgkxZAOqxNA';
+        
+        // User Data
+        let currentUser = {
+            id: null,
+            name: '',
+            email: '',
+            isBetaGamer: false,
+            registrationDate: null
+        };
+        
+        // Card Decks
+        const cards = {
+            reflection: [
+                "¿Qué necesito hoy que no he dicho ni bajito?",
+                "¿Cuál pensamiento molesta mi mente hoy?",
+                "¿Qué llevo posponiendo como si fuera la tesis que nunca entregué?",
+                "¿Qué emoción está tirá' ahí gritando \"¡mírame, bendito!\"?",
+                "Si hoy fuera un \"empezar de nuevo\", ¿qué haría diferente?",
+                "¿Qué parte de mí está esmorusá' y necesita cariño?",
+                "¿Qué conversación incómoda llevo esquivando como si fuera un ex?",
+                "¿Qué expectativas me tienen la vida apretá'?",
+                "¿Qué me está diciendo el cuerpo? (sí, el dolorcito cuenta)",
+                "¿Qué historia inventaron de mí me está quitando la paz?",
+                "¿Qué verdad necesito abrazar aunque me dé dolor en el alma?",
+                "¿Qué relación necesita un \"mi amor, hasta aquí llegamos\"?",
+                "¿Qué me ha chupa'o la alegría esta semana?",
+                "¿Qué drama me inventé que resultó ser una película mía?",
+                "¿Qué me detiene de pedir ayuda cuando la necesito de verdad?",
+                "¿Qué hábito me está robando la paz como si pagara renta?",
+                "¿Qué ratito hoy me llenó de vida y alegría?",
+                "¿Qué deseo escondí porque me dio miedito admitirlo?",
+                "¿Qué necesito perdonar pa' que el corazón no se me oxide?",
+                "¿Qué área de mi vida está pidiendo orden como la ropa que no he dobla'o?",
+                "¿Qué me está enseñando esta temporada, aunque duela?",
+                "¿Qué estoy evitando enfrentar hoy?",
+                "¿Cuál fue mi pequeña victoria de hoy? (sí, levantarte cuenta)",
+                "¿Qué parte de mí merece un cariñito hoy?",
+                "¿Qué idea sigue apareciendo aunque no la invité?",
+                "¿Qué cambio silencioso está ocurriendo sin que me dé cuenta?",
+                "¿Qué conversación sincera necesito tener conmigo?",
+                "¿Qué sacrificio emocional ya no me toca hacer?",
+                "¿Qué cuento en mi cabeza necesito actualizar hoy?",
+                "¿Quién soy hoy que no era hace 1 mes?"
+            ],
+            action: [
+                "Haz una pausita de 3 minutos y respira… sí, sin celular",
+                "Escribe lo que sí puedes controlar hoy",
+                "Ordena un cantito de tu casa",
+                "Envía un mensajito de gracias a alguien que se lo merece",
+                "Di un \"no\" hoy",
+                "Camina 10 minutitos y siente la brisa como comercial",
+                "Suelta una distracción por las próximas horas",
+                "Date 15 minutos de silencio",
+                "Haz una cosa que llevas evitando como si fuera el cuco",
+                "Pon tus prioridades en A, B y C",
+                "Anota tu gasto emocional hoy: ¿qué te chupa' la energía?",
+                "Suelta una responsabilidad que no te toca cargar",
+                "Haz un acto bonito sin decir \"fui yo\"",
+                "Dale chance a tu espacio y cuídalo hoy",
+                "Haz algo que tu yo de mañana te va a agradecer",
+                "Dedica 10 minutos a un hábito que quieres cultivar",
+                "Escribe tres cosas que hiciste bien hoy (o ayer)",
+                "Haz algo que te haga reír a carcajadas",
+                "No esperes el momento perfecto… que ese se fue de jangueo",
+                "Párate frente al espejo y cuéntate todo lo que has logrado",
+                "Apaga una pantalla 30 minutos antes",
+                "Prepara algo para mañana",
+                "Dona o bota algo que ya cumplió su misión",
+                "Da un pasito hacia un sueño grande",
+                "Organiza tu celular o email 5 minutos",
+                "Toma agua como si la nutricionista te estuviera mirando",
+                "Escucha a alguien sin interrumpir",
+                "Haz un mini break para ordenar tu mente",
+                "Repite en voz alta tu afirmación positiva favorita",
+                "Celebra tu avance con un gesto chiquito pero sabroso"
+            ],
+            spiritual: [
+                "Dios, enséñame dónde estás metío' en mi día",
+                "Dios, dame tu paz, porque la mía está en backorder",
+                "Dios, ordena este reguero de pensamientos, por favor",
+                "Dame descanso en Ti, porque mis fuerzas están en huelga",
+                "Sana lo que ni yo sé explicar",
+                "Recuérdame quién soy en ti y no en las redes sociales",
+                "Sostén mi corazón hoy, está medio perdío",
+                "Te entrego este peso… no puedo con tanto",
+                "Muéstrame la verdad que necesito hoy",
+                "Dios, dirígeme antes de meter la pata",
+                "Dios, limpia mi mente como si fuera un reset",
+                "Líbrame del cansancio que no se nota, pero pesa",
+                "Dame un corazón manso… aunque me cueste",
+                "Lléname de gratitud de verdad, que no sea fingía",
+                "Muéstrame tu fidelidad hoy, aunque sea en detallitos",
+                "Enséñame a soltar lo que aprieto demasiado",
+                "Dame valentía para ser honesta/o conmigo",
+                "Acompáñame en cada decisión, chiquita o grande",
+                "Ayúdame a escuchar tu voz en lo pequeño de hoy",
+                "Enséñame a descansar en Ti y no en series de muchos seasons",
+                "Dame sabiduría pa' organizar este revolú'",
+                "Enséñame dónde caminar en fe hoy",
+                "Renueva mis fuerzas, que ando en low battery",
+                "Lléname de gozo, aunque la temporada esté dura",
+                "Recuérdame que no estoy sola/o ni un segundo",
+                "Dame paz en lo que ni entiendo ni controlo",
+                "Ayúdame a proteger lo que me confiaste",
+                "Enséñame a amarme como tú me amas",
+                "Hoy quiero elegir vida, verdad y luz",
+                "Gracias Dios por lo que sanaste, o sanarás, en estos días"
+            ],
+            wild: [
+                "👠 Chancleta Legendaria - Pon un límite hoy con firmeza y sin culpa, como si tu mamá te tirara con la chancleta",
+                "🎬 Drama Queen Nivel Telenovela - Ríete del drama que te rodea y bájale el volumen a las exageraciones de hoy",
+                "🤪 La Bobería Que Me Salva - Haz algo ridículamente bobo que te haga soltar una carcajada sin control",
+                "💝 Pa' Alguien Que Hoy La Está Pasando Mal - Escribe, llama o manda un mensajito a alguien que lo necesite",
+                "🥪 Un Sándwich de Amor - Alimenta a alguien con comida, un detalle o un gesto especial",
+                "👕 Ropita de Misericordia - Dona algo útil hoy; lo que es pequeño para ti puede ser gigante para otra persona",
+                "👀 Te Veo, Amiga/o - Dile a alguien algo que realmente aprecias de esa persona; que sienta que lo ves de verdad",
+                "🪞 Me Conoces Más Que Mi Reflejo en el Espejo - Comparte una verdad sin filtros, esa que solo tú sabes que es cierta",
+                "🤝 Prometo No Soltarte - Comprométete a apoyar a alguien esta semana"
+            ]
+        };
+        
+        // Game State
+        let gameState = {
+            active: false,
+            mode: 'individual',
+            duration: 7,
+            players: [],
+            currentPlayerIndex: 0,
+            startDate: null,
+            dailyData: {},
+            wildcardsUsed: []
+        };
+        
+        // Setup State
+        let setupState = {
+            mode: 'individual',
+            playerCount: 1,
+            duration: 7,
+            playerNames: ['Jugador 1']
+        };
+        
+        // ============================================
+        // USER REGISTRATION FUNCTIONS
+        // ============================================
+        
+        // Initialize Supabase client (this requires the Supabase JS library)
+        // Note: In a production environment, you would include the Supabase SDK
+        // <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        
+        async function registerUser() {
+            const form = document.getElementById('register-form');
+            const name = document.getElementById('user-name').value.trim();
+            const email = document.getElementById('user-email').value.trim();
+            const emailConfirm = document.getElementById('user-email-confirm').value.trim();
+            const isBetaGamer = document.getElementById('beta-player').checked;
+            const errorElement = document.getElementById('register-error');
+            
+            // Validate form
+            if (!name || !email || !emailConfirm) {
+                showError('Todos los campos son obligatorios');
+                return false;
+            }
+            
+            if (email !== emailConfirm) {
+                showError('Los emails no coinciden');
+                return false;
+            }
+            
+            // Basic email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showError('Por favor ingresa un email válido');
+                return false;
+            }
+            
+            // In a real implementation with Supabase, you would:
+            // 1. Check if user already exists
+            // 2. Create new user record
+            // 3. Generate discount code
+            // 4. Store in database
+            
+            // For now, we'll simulate this process
+            try {
+                // Simulate API call to check if user exists
+                const userExists = await checkIfUserExists(email);
+                
+                if (userExists) {
+                    showError('Este email ya está registrado. Por favor usa otro email.');
+                    return false;
+                }
+                
+                // Simulate creating user and generating discount code
+                const userData = {
+                    name: name,
+                    email: email,
+                    is_beta_gamer: isBetaGamer,
+                    registration_date: new Date().toISOString(),
+                    discount_code: generateDiscountCode()
+                };
+                
+                // Simulate saving to Supabase
+                const userId = await saveUserToSupabase(userData);
+                
+                if (userId) {
+                    // Save to current session
+                    currentUser = {
+                        id: userId,
+                        name: name,
+                        email: email,
+                        isBetaGamer: isBetaGamer,
+                        registrationDate: userData.registration_date
+                    };
+                    
+                    // Show discount code
+                    showDiscountCode(userData.discount_code);
+                    return true;
+                } else {
+                    showError('Error al registrar usuario. Por favor intenta nuevamente.');
+                    return false;
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showError('Error de conexión. Por favor verifica tu conexión a internet.');
+                return false;
+            }
+        }
+        
+        // Simulate checking if user exists (would connect to Supabase in real implementation)
+        async function checkIfUserExists(email) {
+            // This is a simulation - in real implementation:
+            // const { data, error } = await supabase
+            //   .from('users')
+            //   .select('id')
+            //   .eq('email', email)
+            //   .single();
+            // 
+            // return data ? true : false;
+            
+            // For simulation, randomly return false (user doesn't exist)
+            return false;
+        }
+        
+        // Simulate saving user to Supabase
+        async function saveUserToSupabase(userData) {
+            // This is a simulation - in real implementation:
+            // const { data, error } = await supabase
+            //   .from('users')
+            //   .insert([
+            //     {
+            //       name: userData.name,
+            //       email: userData.email,
+            //       is_beta_gamer: userData.is_beta_gamer,
+            //       registration_date: userData.registration_date,
+            //       discount_code: userData.discount_code
+            //     }
+            //   ])
+            //   .select();
+            // 
+            // if (error) throw error;
+            // return data[0].id;
+            
+            // For simulation, return a fake ID
+            return 'user_' + Date.now();
+        }
+        
+        // Generate a discount code
+        function generateDiscountCode() {
+            const prefix = currentUser.isBetaGamer ? 'BETA' : 'PLEN';
+            const randomPart = Math.random().toString(36).substring(2, 8).toUpperCase();
+            return prefix + randomPart;
+        }
+        
+        // Show discount code modal
+        function showDiscountCode(code) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="max-w-md w-full bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-gold/30 text-center">
+                    <div class="text-5xl mb-4">🎉</div>
+                    <h3 class="font-title text-2xl text-gold mb-2">¡Registro Exitoso!</h3>
+                    <p class="text-gray-300 mb-4">Gracias por registrarte en Pleníntesis™</p>
+                    
+                    <div class="bg-gold/20 border border-gold rounded-lg p-4 mb-4">
+                        <p class="text-gray-400 text-sm">Tu código de descuento del 30%</p>
+                        <p class="font-title text-2xl text-gold mt-1">${code}</p>
+                    </div>
+                    
+                    <p class="text-gray-400 text-sm mb-6">
+                        Este código te da un 30% de descuento en tu compra del juego completo.
+                    </p>
+                    
+                    <button onclick="this.closest('div').parentElement.remove(); showScreen('screen-setup');" 
+                            class="w-full py-3 gradient-gold text-black font-title rounded-lg hover:scale-105 transition-transform">
+                        Continuar al Juego
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        // Show error message
+        function showError(message) {
+            const errorElement = document.getElementById('register-error');
+            errorElement.textContent = message;
+            errorElement.classList.remove('hidden');
+            
+            // Hide error after 5 seconds
+            setTimeout(() => {
+                errorElement.classList.add('hidden');
+            }, 5000);
+        }
+        
+        // ============================================
+        // ADMIN FUNCTIONS
+        // ============================================
+        
+        // Export users to CSV
+        function exportUsersToCSV() {
+            // In a real implementation, this would fetch data from Supabase
+            // For simulation, we'll show a message
+            const statusElement = document.getElementById('admin-status');
+            statusElement.textContent = 'En una implementación real, esto exportaría los datos de usuarios a CSV desde Supabase.';
+            statusElement.className = 'mt-4 text-green-400 text-sm';
+            
+            // Hide message after 5 seconds
+            setTimeout(() => {
+                statusElement.textContent = '';
+            }, 5000);
+            
+            // Simulated CSV download
+            simulateCSVDownload();
+        }
+        
+        // Simulate CSV download
+        function simulateCSVDownload() {
+            // Create sample CSV data
+            const csvContent = `Nombre,Email,Tipo,Fecha Registro,Código Descuento\n` +
+                              `María Pérez,maria@example.com,Beta Gamer,2023-10-15,PLENABC123\n` +
+                              `Carlos Rodríguez,carlos@example.com,General,2023-10-16,BETADEF456\n` +
+                              `Ana García,ana@example.com,Beta Gamer,2023-10-17,PLENGHI789`;
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'usuarios_plenintesis.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Simulate Supabase data
+        function simulateSupabaseData() {
+            const users = [
+                {
+                    name: 'María Pérez',
+                    email: 'maria@example.com',
+                    type: 'Beta Gamer',
+                    registration_date: '2023-10-15',
+                    discount_code: 'PLENABC123'
+                },
+                {
+                    name: 'Carlos Rodríguez',
+                    email: 'carlos@example.com',
+                    type: 'General',
+                    registration_date: '2023-10-16',
+                    discount_code: 'BETADEF456'
+                },
+                {
+                    name: 'Ana García',
+                    email: 'ana@example.com',
+                    type: 'Beta Gamer',
+                    registration_date: '2023-10-17',
+                    discount_code: 'PLENGHI789'
+                }
+            ];
+            
+            renderUsersTable(users);
+        }
+        
+        // Render users table
+        function renderUsersTable(users) {
+            const tbody = document.getElementById('users-table-body');
+            
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-gray-500 text-center py-4">No hay usuarios registrados aún.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = users.map(user => `
+                <tr class="border-b border-white/10">
+                    <td class="py-3">${user.name}</td>
+                    <td class="py-3">${user.email}</td>
+                    <td class="py-3">${user.type}</td>
+                    <td class="py-3">${user.registration_date}</td>
+                    <td class="py-3 font-mono text-gold">${user.discount_code}</td>
+                </tr>
+            `).join('');
+        }
+        
+        // ============================================
+        // LOCAL STORAGE FUNCTIONS (Data Persistence)
+        // ============================================
+        /*
+         * NOTA IMPORTANTE SOBRE ALMACENAMIENTO DE DATOS:
+         * 
+         * Esta aplicación usa localStorage para persistir los datos en el navegador.
+         * Esto significa que:
+         * 
+         * 1. Los datos se guardan localmente en el dispositivo de cada usuario
+         * 2. Los datos persisten aunque se cierre el navegador
+         * 3. Los datos NO se comparten entre dispositivos
+         * 4. Los datos se pierden si se borran los datos del navegador
+         * 
+         * Para una aplicación de producción con backend real y base de datos persistente,
+         * se necesitaría:
+         * - Un servidor backend (Node.js, Python, PHP, etc.)
+         * - Una base de datos (PostgreSQL, MySQL, MongoDB, Firebase, etc.)
+         * - Autenticación de usuarios
+         * - API RESTful para comunicación
+         * - Hosting en la nube (AWS, Google Cloud, Vercel, etc.)
+         * 
+         * Tecnologías recomendadas para backend completo:
+         * - Firebase (más fácil de implementar)
+         * - Supabase (PostgreSQL + Auth + APIs)
+         * - Node.js + Express + PostgreSQL/MongoDB
+         * - Next.js API Routes + base de datos
+         */
+        
+        function saveGameState() {
+            localStorage.setItem('plenintesis_game', JSON.stringify(gameState));
+        }
+        
+        function loadGameState() {
+            const saved = localStorage.getItem('plenintesis_game');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                return true;
+            }
+            return false;
+        }
+        
+        function saveLogo(imageData) {
+            localStorage.setItem('plenintesis_logo', imageData);
+        }
+        
+        function loadLogo() {
+            return localStorage.getItem('plenintesis_logo');
+        }
+        
+        function clearAllData() {
+            localStorage.removeItem('plenintesis_game');
+            gameState = {
+                active: false,
+                mode: 'individual',
+                duration: 7,
+                players: [],
+                currentPlayerIndex: 0,
+                startDate: null,
+                dailyData: {},
+                wildcardsUsed: []
+            };
+        }
+        
+        // ============================================
+        // SCREEN NAVIGATION
+        // ============================================
+        
+        function showScreen(screenId) {
+            // Special handling for the play button - redirect to register first
+            if (screenId === 'screen-setup' && !currentUser.id) {
+                screenId = 'screen-register';
+            }
+            
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            if (screenId === 'screen-dashboard') {
+                loadGameState();
+                if (!gameState.active) {
+                    alert('No hay un juego activo. Comienza uno nuevo.');
+                    showScreen('screen-setup');
+                    return;
+                }
+                updateDashboard();
+            }
+        }
+        
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.remove('hidden');
+            event.target.classList.add('active');
+        }
+        
+        // ============================================
+        // SETUP FUNCTIONS
+        // ============================================
+        
+        function selectMode(mode) {
+            setupState.mode = mode;
+            document.getElementById('btn-individual').classList.toggle('bg-gold', mode === 'individual');
+            document.getElementById('btn-individual').classList.toggle('text-black', mode === 'individual');
+            document.getElementById('btn-individual').classList.toggle('text-gold', mode !== 'individual');
+            document.getElementById('btn-grupal').classList.toggle('bg-gold', mode === 'grupal');
+            document.getElementById('btn-grupal').classList.toggle('text-black', mode === 'grupal');
+            document.getElementById('btn-grupal').classList.toggle('text-gold', mode !== 'grupal');
+            
+            if (mode === 'individual') {
+                setPlayerCount(1);
+                document.getElementById('players-section').style.opacity = '0.5';
+                document.getElementById('players-section').style.pointerEvents = 'none';
+            } else {
+                document.getElementById('players-section').style.opacity = '1';
+                document.getElementById('players-section').style.pointerEvents = 'auto';
+            }
+        }
+        
+        function setPlayerCount(count) {
+            setupState.playerCount = count;
+            document.querySelectorAll('.player-count-btn').forEach((btn, i) => {
+                btn.classList.toggle('bg-gold', i + 1 === count);
+                btn.classList.toggle('text-black', i + 1 === count);
+                btn.classList.toggle('text-gold', i + 1 !== count);
+            });
+            updatePlayerNameInputs();
+        }
+        
+        function updatePlayerNameInputs() {
+            const container = document.getElementById('player-names');
+            container.innerHTML = '';
+            for (let i = 0; i < setupState.playerCount; i++) {
+                container.innerHTML += `
+                    <input type="text" 
+                           placeholder="Nombre del Jugador ${i + 1}" 
+                           class="w-full p-3 bg-white/10 border border-gold/30 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-gold"
+                           onchange="setupState.playerNames[${i}] = this.value || 'Jugador ${i + 1}'">
+                `;
+            }
+            setupState.playerNames = Array(setupState.playerCount).fill(0).map((_, i) => `Jugador ${i + 1}`);
+        }
+        
+        function setDuration(days) {
+            setupState.duration = days;
+            document.querySelectorAll('.duration-btn').forEach(btn => {
+                btn.classList.toggle('bg-gold', btn.textContent.includes(days.toString()));
+                btn.classList.toggle('text-black', btn.textContent.includes(days.toString()));
+                btn.classList.toggle('text-gold', !btn.textContent.includes(days.toString()));
+            });
+        }
+        
+        // ============================================
+        // GAME FUNCTIONS
+        // ============================================
+        
+        function startGame() {
+            // Get player names from inputs
+            const inputs = document.querySelectorAll('#player-names input');
+            inputs.forEach((input, i) => {
+                if (input.value.trim()) {
+                    setupState.playerNames[i] = input.value.trim();
+                }
+            });
+            
+            gameState = {
+                active: true,
+                mode: setupState.mode,
+                duration: setupState.duration,
+                players: setupState.playerNames.map(name => ({
+                    name: name,
+                    dailyData: {},
+                    wildcardsUsed: []
+                })),
+                currentPlayerIndex: 0,
+                startDate: new Date().toISOString().split('T')[0]
+            };
+            
+            saveGameState();
+            showScreen('screen-dashboard');
+        }
+        
+        function getTodayKey() {
+            return new Date().toISOString().split('T')[0];
+        }
+        
+        function getCurrentPlayer() {
+            return gameState.players[gameState.currentPlayerIndex];
+        }
+        
+        function getTodayData() {
+            const today = getTodayKey();
+            const player = getCurrentPlayer();
+            if (!player.dailyData[today]) {
+                player.dailyData[today] = {
+                    cards: { reflection: null, action: null, spiritual: null },
+                    points: 0,
+                    pointsChecked: [],
+                    wildcardUsed: false,
+                    completed: false
+                };
+            }
+            return player.dailyData[today];
+        }
+        
+        function drawCards() {
+            const todayData = getTodayData();
+            
+            // Draw one card from each category
+            todayData.cards.reflection = cards.reflection[Math.floor(Math.random() * cards.reflection.length)];
+            todayData.cards.action = cards.action[Math.floor(Math.random() * cards.action.length)];
+            todayData.cards.spiritual = cards.spiritual[Math.floor(Math.random() * cards.spiritual.length)];
+            
+            saveGameState();
+            updateDashboard();
+            
+            // Scroll to cards
+            document.getElementById('todays-cards').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function openWildCard() {
+            const today = getTodayKey();
+            const player = getCurrentPlayer();
+            
+            // Check if wild card was used in last 3 days
+            const recentWildcard = player.wildcardsUsed.find(date => {
+                const daysDiff = Math.floor((new Date(today) - new Date(date)) / (1000 * 60 * 60 * 24));
+                return daysDiff < 3;
+            });
+            
+            if (recentWildcard) {
+                alert('Solo puedes usar una Wild Card cada 3 días. Tu última fue: ' + recentWildcard);
+                return;
+            }
+            
+            const todayData = getTodayData();
+            if (todayData.wildcardUsed) {
+                alert('Ya usaste una Wild Card hoy.');
+                return;
+            }
+            
+            const wildcard = cards.wild[Math.floor(Math.random() * cards.wild.length)];
+            todayData.wildcardText = wildcard;
+            
+            document.getElementById('wildcard-text').textContent = wildcard;
+            document.getElementById('wildcard-section').classList.remove('hidden');
+            
+            saveGameState();
+        }
+        
+        function confirmWildcard() {
+            const today = getTodayKey();
+            const player = getCurrentPlayer();
+            const todayData = getTodayData();
+            
+            todayData.wildcardUsed = true;
+            player.wildcardsUsed.push(today);
+            
+            document.getElementById('wildcard-section').classList.add('hidden');
+            saveGameState();
+            updateDashboard();
+            
+            alert('¡Wild Card confirmada! Has ganado una estrella por cuidarte hoy ⭐');
+        }
+        
+        function updateDailyPoints() {
+            const todayData = getTodayData();
+            const checkboxes = document.querySelectorAll('.point-check:checked');
+            const points = checkboxes.length;
+            
+            todayData.points = points;
+            todayData.pointsChecked = Array.from(checkboxes).map(cb => parseInt(cb.dataset.point));
+            
+            document.getElementById('today-total').textContent = points;
+            
+            saveGameState();
+            updateWeeklyProgress();
+        }
+        
+        function updateDashboard() {
+            // Update game info
+            const endDate = new Date(gameState.startDate);
+            endDate.setDate(endDate.getDate() + gameState.duration);
+            const daysElapsed = Math.floor((new Date() - new Date(gameState.startDate)) / (1000 * 60 * 60 * 24)) + 1;
+            
+            document.getElementById('game-info').innerHTML = `
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-400 text-sm">Duración</p>
+                        <p class="font-title text-lg text-gold">${gameState.duration} días</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-gray-400 text-sm">Día</p>
+                        <p class="font-title text-lg text-gold">${Math.min(daysElapsed, gameState.duration)}/${gameState.duration}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-gray-400 text-sm">Termina</p>
+                        <p class="font-title text-lg text-gold">${endDate.toLocaleDateString('es-PR', { month: 'short', day: 'numeric' })}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Update player tabs
+            const tabsContainer = document.getElementById('player-tabs');
+            tabsContainer.innerHTML = gameState.players.map((player, i) => `
+                <button onclick="switchPlayer(${i})" 
+                        class="player-tab px-4 py-2 rounded-full font-title whitespace-nowrap ${i === gameState.currentPlayerIndex ? 'gradient-gold text-black' : 'bg-white/10 text-white'}">
+                    ${player.name}
+                </button>
+            `).join('');
+            
+            // Update today's date
+            document.getElementById('today-date').textContent = new Date().toLocaleDateString('es-PR', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            // Update today's cards
+            const todayData = getTodayData();
+            const cardsContainer = document.getElementById('todays-cards');
+            
+            if (todayData.cards.reflection) {
+                cardsContainer.innerHTML = `
+                    <div class="card-reflection p-4 rounded-xl cursor-pointer hover:scale-[1.02] transition-transform" onclick="showCardModal('reflection')">
+                        <p class="font-title text-purple-200 text-sm mb-1">🪞 REFLEXIÓN</p>
+                        <p class="text-white">${todayData.cards.reflection}</p>
+                    </div>
+                    <div class="card-action p-4 rounded-xl cursor-pointer hover:scale-[1.02] transition-transform" onclick="showCardModal('action')">
+                        <p class="font-title text-pink-200 text-sm mb-1">⚡ ACCIÓN</p>
+                        <p class="text-white">${todayData.cards.action}</p>
+                    </div>
+                    <div class="card-spiritual p-4 rounded-xl cursor-pointer hover:scale-[1.02] transition-transform" onclick="showCardModal('spiritual')">
+                        <p class="font-title text-blue-200 text-sm mb-1">✨ ESPIRITUAL</p>
+                        <p class="text-white">${todayData.cards.spiritual}</p>
+                    </div>
+                `;
+                document.getElementById('btn-draw').textContent = '🔄 Nueva Cartas';
+            } else {
+                cardsContainer.innerHTML = '<p class="text-gray-500 text-center py-8">¡Toca "Sacar Cartas" para comenzar tu sesión de hoy!</p>';
+                document.getElementById('btn-draw').textContent = '🎴 Sacar Cartas';
+            }
+            
+            // Update daily points checkboxes
+            document.querySelectorAll('.point-check').forEach(cb => {
+                cb.checked = todayData.pointsChecked.includes(parseInt(cb.dataset.point));
+            });
+            document.getElementById('today-total').textContent = todayData.points;
+            
+            // Update weekly progress
+            updateWeeklyProgress();
+            
+            // Update stars
+            updateStarsDisplay();
+        }
+        
+        function switchPlayer(index) {
+            gameState.currentPlayerIndex = index;
+            saveGameState();
+            updateDashboard();
+        }
+        
+        function updateWeeklyProgress() {
+            const player = getCurrentPlayer();
+            const today = new Date();
+            const weekStart = new Date(gameState.startDate);
+            
+            // Find the start of the current week (7 days from the most recent week start)
+            const daysSinceStart = Math.floor((today - weekStart) / (1000 * 60 * 60 * 24));
+            const currentWeekStart = new Date(weekStart);
+            currentWeekStart.setDate(currentWeekStart.getDate() + Math.floor(daysSinceStart / 7) * 7);
+            
+            let weekTotal = 0;
+            let daysHtml = '';
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(currentWeekStart);
+                date.setDate(date.getDate() + i);
+                const dateKey = date.toISOString().split('T')[0];
+                const dayData = player.dailyData[dateKey];
+                const points = dayData ? dayData.points : 0;
+                const isToday = dateKey === getTodayKey();
+                const isFuture = date > today;
+                
+                weekTotal += points;
+                
+                const dayName = date.toLocaleDateString('es-PR', { weekday: 'short' });
+                daysHtml += `
+                    <div class="flex items-center justify-between p-2 rounded-lg ${isToday ? 'bg-gold/20 border border-gold' : isFuture ? 'bg-white/5 opacity-50' : 'bg-white/5'}">
+                        <span class="text-sm ${isToday ? 'text-gold font-bold' : ''}">${dayName}</span>
+                        <span class="font-title ${isToday ? 'text-gold' : 'text-gray-400'}">${isFuture ? '-' : points + '/5'}</span>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('weekly-progress').innerHTML = daysHtml;
+            document.getElementById('week-total').textContent = weekTotal;
+            
+            // Update weekly level
+            let levelHtml = '';
+            if (weekTotal >= 28) {
+                levelHtml = '<span class="text-green-400">🌟 Plenitud Alta - ¡Sigue así!</span>';
+            } else if (weekTotal >= 15) {
+                levelHtml = '<span class="text-yellow-400">📈 Plenitud en Progreso - ¡Vas por buen camino!</span>';
+            } else if (weekTotal >= 5) {
+                levelHtml = '<span class="text-orange-400">🌱 Plenitud Bajita - Cada día cuenta</span>';
+            } else {
+                levelHtml = '<span class="text-gray-500">Comienza a jugar para ver tu nivel</span>';
+            }
+            document.getElementById('weekly-level').innerHTML = levelHtml;
+        }
+        
+        function updateStarsDisplay() {
+            const player = getCurrentPlayer();
+            const starsContainer = document.getElementById('stars-container');
+            
+            if (player.wildcardsUsed.length === 0) {
+                starsContainer.innerHTML = '<p class="text-gray-500">Aún no tienes estrellas. Las ganas usando Wild Cards en días difíciles.</p>';
+            } else {
+                starsContainer.innerHTML = player.wildcardsUsed.map(date => `
+                    <div class="w-10 h-10 rounded-full gradient-gold flex items-center justify-center text-black text-lg pulse-glow" title="${date}">
+                        ⭐
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // ============================================
+        // CARD MODAL
+        // ============================================
+        
+        function showCardModal(category) {
+            const todayData = getTodayData();
+            const cardText = todayData.cards[category];
+            
+            const colors = {
+                reflection: { bg: 'card-reflection', title: '🪞 REFLEXIÓN', subtitle: 'Invita a mirarte con honestidad' },
+                action: { bg: 'card-action', title: '⚡ ACCIÓN', subtitle: 'Pasos concretos y realizables' },
+                spiritual: { bg: 'card-spiritual', title: '✨ ESPIRITUAL', subtitle: 'Valores, sentido, fe, gratitud' }
+            };
+            
+            const color = colors[category];
+            
+            document.getElementById('card-front').className = `card-front absolute inset-0 rounded-2xl p-6 flex flex-col items-center justify-center text-center ${color.bg}`;
+            document.getElementById('card-front').innerHTML = `
+                <p class="font-title text-xl opacity-80 mb-4">${color.title}</p>
+                <p class="text-lg leading-relaxed">${cardText}</p>
+                <p class="text-sm opacity-60 mt-6">${color.subtitle}</p>
+            `;
+            
+            document.getElementById('card-modal').classList.remove('hidden');
+        }
+        
+        function closeCardModal() {
+            document.getElementById('card-modal').classList.add('hidden');
+        }
+        
+        // ============================================
+        // LOGO UPLOAD
+        // ============================================
+        
+        document.getElementById('logoUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const imageData = event.target.result;
+                    saveLogo(imageData);
+                    updateLogoDisplay(imageData);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        function updateLogoDisplay(imageData) {
+            const logoDisplay = document.getElementById('logoDisplay');
+            if (imageData) {
+                logoDisplay.innerHTML = `
+                    <img src="${imageData}" alt="Pleníntesis Logo" class="w-32 h-32 mx-auto rounded-full object-cover float-animation">
+                `;
+            } else {
+                logoDisplay.innerHTML = `
+                    <div class="w-32 h-32 mx-auto rounded-full gradient-gold flex items-center justify-center float-animation">
+                        <span class="font-title text-5xl text-black">P</span>
+                    </div>
+                `;
+            }
+        }
+        
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load saved logo
+            const savedLogo = loadLogo();
+            if (savedLogo) {
+                updateLogoDisplay(savedLogo);
+            }
+            
+            // Initialize player name inputs
+            updatePlayerNameInputs();
+            
+            // Close modal on outside click
+            document.getElementById('card-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeCardModal();
+                }
+            });
+            
+            // Register form submission
+            document.getElementById('register-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const success = await registerUser();
+                if (success) {
+                    // Registration successful, continue to setup screen
+                    // The discount code modal will handle the navigation
+                }
+            });
+        });
+        
+        /* 
+         * ============================================
+         * INSTRUCCIONES PARA IMPLEMENTACIÓN CON SUPABASE
+         * ============================================
+         * 
+         * PARA IMPLEMENTAR ESTA APLICACIÓN CON SUPABASE REAL:
+         * 
+         * 1. CREAR PROYECTO EN SUPABASE:
+         *    - Ir a https://supabase.com/
+         *    - Crear cuenta gratuita
+         *    - Crear nuevo proyecto
+         * 
+         * 2. CREAR TABLA DE USUARIOS:
+         *    - En el SQL Editor de Supabase, ejecutar:
+         *    
+         *    CREATE TABLE users (
+         *      id SERIAL PRIMARY KEY,
+         *      name VARCHAR(255) NOT NULL,
+         *      email VARCHAR(255) UNIQUE NOT NULL,
+         *      is_beta_gamer BOOLEAN DEFAULT FALSE,
+         *      registration_date TIMESTAMP DEFAULT NOW(),
+         *      discount_code VARCHAR(50) UNIQUE NOT NULL
+         *    );
+         *    
+         *    -- Crear índice para búsqueda rápida por email
+         *    CREATE INDEX idx_users_email ON users(email);
+         * 
+         * 3. CONFIGURAR POLÍTICAS DE SEGURIDAD:
+         *    - Ir a Authentication > Policies
+         *    - Configurar políticas para permitir lectura/escritura solo desde el backend
+         * 
+         * 4. OBTENER CREDENCIALES:
+         *    - Project URL: Settings > General settings
+         *    - API Key: Settings > API > anon key
+         * 
+         * 5. ACTUALIZAR LAS VARIABLES EN ESTE ARCHIVO:
+         *    - Reemplazar SUPABASE_URL con tu Project URL
+         *    - Reemplazar SUPABASE_KEY con tu anon key
+         * 
+         * 6. INCLUIR LA LIBRERÍA DE SUPABASE:
+         *    - Agregar en el <head>:
+         *      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+         * 
+         * 7. IMPLEMENTAR FUNCIONES REALES:
+         *    - Reemplazar las funciones simuladas con llamadas reales a Supabase
+         *    - checkIfUserExists()
+         *    - saveUserToSupabase()
+         *    - exportUsersToCSV() (debe obtener datos reales de Supabase)
+         * 
+         * 8. DESPLIEGUE:
+         *    - Frontend: Vercel (subir este archivo)
+         *    - Backend: Supabase (ya configurado)
+         * 
+         * ============================================
+         * EXPORTACIÓN A GOOGLE SHEETS
+         * ============================================
+         * 
+         * Para exportar datos a Google Sheets:
+         * 
+         * OPCIÓN 1: Manual
+         * - Descargar CSV desde el panel admin
+         * - Importar CSV en Google Sheets
+         * 
+         * OPCIÓN 2: Automática (requiere Google Apps Script)
+         * - Crear script en Google Apps Script
+         * - Configurar trigger para ejecutar periódicamente
+         * - Conectar con Supabase API para obtener datos
+         * 
+         * OPCIÓN 3: Zapier/Make
+         * - Conectar Supabase con Google Sheets
+         * - Automatizar transferencia de datos
+         */
+    </script>
+</body>
+</html>
